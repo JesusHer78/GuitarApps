@@ -1,11 +1,12 @@
-import { db } from './guitarras.js';
-const divContainer = document.querySelector('main div');
+import { db } from "./guitarras.js";
+const divContainer = document.querySelector("main div");
+const carritoContainer = document.querySelector("#carrito");
 const carrito = [];
 const createDiv = (guitar) => {
-    const div = document.createElement('div');
-    div.className = 'col-md-6 col-lg-4 my-4 row align-items-center';
-    
-    const html = `
+  const div = document.createElement("div");
+  div.className = "col-md-6 col-lg-4 my-4 row align-items-center";
+
+  const html = `
         <div class="col-4">
             <img class="img-fluid" src="./img/${guitar.imagen}.jpg" alt="imagen de ${guitar.nombre}">
         </div>
@@ -20,38 +21,92 @@ const createDiv = (guitar) => {
             >Agregar al Carrito</button>
         </div>
     `;
-    
-    div.innerHTML = html;
-    return div;
+
+  div.innerHTML = html;
+  return div;
+};
+const createCart = (carrito) => {
+  const p = '<p class="text-center">El carrito esta vacio</p>';
+  let total=0
+  let html = ` <table class="w-100 table">
+                                <thead>
+                                    <tr>
+                                        <th>Imagen</th>
+                                        <th>Nombre</th>
+                                        <th>Precio</th>
+                                        <th>Cantidad</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>`;
+  carrito.forEach((g) => {
+    total+=g.precio*g.cantidad
+    html += ` <tr>
+                                            <td>
+                                                <img class="img-fluid" src="./img/${g.imagen}.jpg" alt="imagen guitarra">
+                                            </td>
+                                            <td>${g.nombre}</td>
+                                            <td class="fw-bold">
+                                                    $${g.precio}
+                                            </td>
+                                            <td class="flex align-items-start gap-4">
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-dark"
+                                                >-</button>
+                                                    ${g.cantidad}
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-dark"
+                                                >
+                                                    +
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button
+                                                    class="btn btn-danger"
+                                                    type="button"
+                                                >
+                                                    X
+                                                </button>
+                                            </td>
+                                        </tr>`;
+  });
+  html += `</tbody>
+                            </table>
+
+                            <p class="text-end">Total pagar: <span class="fw-bold">$${total}</span></p>
+                            <button class="btn btn-dark w-100 mt-3 p-2">Vaciar Carrito</button>';`;
+  if (carrito.length === 0) {
+    carritoContainer.innerHTML = p;
+  } else {
+    carritoContainer.innerHTML = html;
+  }
 };
 
-
-db.forEach(guitar => {
-    divContainer.appendChild(createDiv(guitar));
+db.forEach((guitar) => {
+  divContainer.appendChild(createDiv(guitar));
 });
 
-
 const cardClick = (e) => {
-    if(e.target.classList.contains('btn')){
-       // console.log('Le diste al boton',e.target.getAttribute('data-id'))
-       const idGuitar=Number(e.target.getAttribute('data-id'))
-       //const indexdb=db.findIndex(guitar=>guitar.id===Number(idGuitar));
-       //Si la guitarra ya existe incrementamos cantidaden 1
-       //En caso de que no agregamos una nueva
-       if(!carrito.some(g=>g.id===idGuitar)){
-       carrito.push({
-        ...db[idGuitar-1],
-        cantidad:1
-    })
- }else{
-    const idCarrito=carrito
-    .findIndex(g=>g.id===idGuitar);
-    const currentGuitar=carrito[idCarrito];
-    currentGuitar.cantidad++
- 
-}
-       console.log(carrito)
+  if (e.target.classList.contains("btn")) {
+    // console.log('Le diste al boton',e.target.getAttribute('data-id'))
+    const idGuitar = Number(e.target.getAttribute("data-id"));
+    //const indexdb=db.findIndex(guitar=>guitar.id===Number(idGuitar));
+    //Si la guitarra ya existe incrementamos cantidaden 1
+    //En caso de que no agregamos una nueva
+    const idxGuitars = carrito.findIndex((g) => g.id === idGuitar);
+    if (idxGuitars === -1) {
+      carrito.push({
+        ...db[idGuitar - 1],
+        cantidad: 1,
+      });
+    } else {
+      carrito[idxGuitar].cantidad++;
     }
-}
+    createCart(carrito);
+  }
+};
 
-divContainer.addEventListener('click', cardClick);
+createCart(carrito);
+divContainer.addEventListener("click", cardClick);
