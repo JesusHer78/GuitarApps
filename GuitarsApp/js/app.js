@@ -2,7 +2,10 @@ import { db } from './guitarras.js'
 
 const divContainer = document.querySelector('main div')
 const carritoContainer = document.querySelector('#carrito')
-let carrito=[]
+const buttonVai = document.querySelector('#button-vai')
+
+let carrito = []
+
 const createDiv = (guitar) => {
     const div = document.createElement('div')
     div.className = 'col-md-6 col-lg-4 my-4 row align-items-center'
@@ -86,6 +89,20 @@ db.forEach(guitar =>{
     divContainer.appendChild(createDiv(guitar))
 })
 
+const obtieneCarrito = () => {
+    const carritoStorage = localStorage.getItem('carrito')
+    if(carritoStorage){
+        carrito = JSON.parse(carritoStorage)
+        }else{
+        carrito = []
+        }
+    }
+
+const guardarCarrito = () => {
+    localStorage.setItem('carrito', JSON.stringify(carrito))
+}
+
+
 const carritcoClicked = (e) => {
     if(e.target.classList.contains('btn')){
         const btn = e.target.innerText
@@ -98,17 +115,16 @@ const carritcoClicked = (e) => {
             if(carrito[idxCarrito].cantidad > 1){
                 carrito[idxCarrito].cantidad--
             }
-            carrito[idxCarrito].cantidad--
         } else if(btn === '+') {
-            if(carrito[idxCarrito].cantidad > 10){
+            if(carrito[idxCarrito].cantidad < 10){
                 carrito[idxCarrito].cantidad++
-            }
-            carrito[idxCarrito].cantidad++
+            }    
         } else if(btn === 'X'){
-            carrito=carrito.filter(g=>g.id !=Number (idCarrito))
-        }else if (btn=== 'VACIAR CARRITO'){
-            carrito=[]
+            carrito = carrito.filter(g => g.id !== Number(idCarrito))
+        } else if (btn === 'VACIAR CARRITO'){
+            carrito = []
         }
+        guardarCarrito()
         createCart(carrito)
     }
 }
@@ -125,14 +141,17 @@ const cardClicked = (e) => {
                 cantidad: 1
             })
         } else{
-            carrito[idxGuitar].cantidad++
+            if(carrito[idxGuitar].cantidad < 10){
+                carrito[idxGuitar].cantidad++
+            }
         }
-        console.log(carrito)
+        guardarCarrito()
         createCart(carrito)
     }
 }
-
+obtieneCarrito()
 createCart(carrito)
 
 divContainer.addEventListener('click', cardClicked)
 carritoContainer.addEventListener('click', carritcoClicked)
+buttonVai.addEventListener('click', cardClicked)
